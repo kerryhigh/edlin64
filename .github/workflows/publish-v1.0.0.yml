@@ -1,0 +1,32 @@
+name: Publish EDLIN v1.0.0
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Publish EDLIN v1.0.0') }}
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build and test x64 executable
+        shell: pwsh
+        run: |
+          ./build.ps1
+          ./tests/test_edlin.ps1
+
+      - name: Attach executable and MIT license
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Copy-Item -LiteralPath ./LICENSE -Destination ./LICENSE.txt
+          gh release create v1.0.0 ./edlin.exe ./LICENSE.txt --title "EDLIN 64-bit Windows v1.0.0" --notes-file ./RELEASE_NOTES.md
+
