@@ -1,0 +1,6 @@
+edlin.exe
+*.obj
+*.pdb
+*.ilk
+*.$$$
+*.BAK
